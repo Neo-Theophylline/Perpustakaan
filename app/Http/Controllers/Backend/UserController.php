@@ -7,22 +7,45 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage; // Tambahkan ini
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::latest()->get();
+        $query = User::query();
+
+        // Tambahan fitur filter role jika ada request
+        if ($request->has('role') && $request->role != '') {
+            $query->where('role', $request->role);
+        }
+
+        // Fitur pencarian nama/email
+        if ($request->has('search') && $request->search != '') {
+            $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('email', 'like', "%{$request->search}%");
+            });
+        }
+
+        $users = $query->latest()->get();
+
+        // Statistik untuk card
         $totalAdmin = User::where('role', 'admin')->count();
         $totalPetugas = User::where('role', 'petugas')->count();
         $totalMember = User::where('role', 'member')->count();
         $totalAll = User::count();
 
-        return view('pages.user.index', compact('users', 'totalAdmin', 'totalPetugas', 'totalMember', 'totalAll'));
+        return view('pages.backend.user.index', compact('users', 'totalAdmin', 'totalPetugas', 'totalMember', 'totalAll'));
     }
 
-        public function store(Request $request)
+    // PINDAH KE HALAMAN TAMBAH
+    public function create()
+    {
+        return view('pages.backend.user.create');
+    }
+
+    public function store(Request $request)
     {
         $request->validate([
             'name'     => 'required|string|max:255',
@@ -31,7 +54,7 @@ class UserController extends Controller
             'role'     => 'required|in:admin,petugas,member',
             'phone'    => 'nullable|string|max:15',
             'address'  => 'nullable|string',
-            'foto'     => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Maks 2MB
+            'foto'     => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         $data = [
@@ -49,8 +72,13 @@ class UserController extends Controller
 
         User::create($data);
 
-        // Alert sukses untuk create
-        return redirect()->route('user.index')->with('success', 'User ' . $request->name . ' berhasil ditambahkan ke sistem!');
+        return redirect()->route('user.index')->with('success', 'User ' . $request->name . ' berhasil ditambahkan!');
+    }
+
+    // PINDAH KE HALAMAN EDIT
+    public function edit(User $user)
+    {
+        return view('pages.backend.user.edit', compact('user'));
     }
 
     public function update(Request $request, User $user)
@@ -86,15 +114,20 @@ class UserController extends Controller
 
         $user->update($data);
 
-        // Alert sukses untuk update
         return redirect()->route('user.index')->with('success', 'Data user ' . $user->name . ' berhasil diperbarui!');
     }
+
+    public function profile()
+    {
+        $user = Auth::user();
+        return view('pages.backend.user.profile', compact('user'));
+    }
+
 
     public function destroy(User $user)
     {
         if (Auth::id() == $user->id) {
-            // Alert error jika hapus diri sendiri
-            return back()->with('error', 'Gagal! Anda tidak diperbolehkan menghapus akun yang sedang digunakan.');
+            return back()->with('error', 'Gagal! Anda tidak diperbolehkan menghapus akun sendiri.');
         }
 
         if ($user->foto && Storage::disk('public')->exists($user->foto)) {
@@ -103,8 +136,6 @@ class UserController extends Controller
 
         $user->delete();
 
-        // Alert sukses untuk delete
-        return redirect()->route('user.index')->with('success', 'User berhasil dihapus dari database.');
+        return redirect()->route('user.index')->with('success', 'User berhasil dihapus.');
     }
-
 }

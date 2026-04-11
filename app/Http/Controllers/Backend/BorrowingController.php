@@ -20,7 +20,7 @@ class BorrowingController extends Controller
         $users = User::where('role', 'member')->get();
         $books = Book::where('stock', '>', 0)->get();
 
-        return view('pages.borrowing.index', compact('borrowings', 'users', 'books'));
+        return view('pages.backend.borrowing.index', compact('borrowings', 'users', 'books'));
     }
 
 
@@ -32,7 +32,7 @@ class BorrowingController extends Controller
         // Hanya ambil buku yang stoknya lebih dari 0
         $books = Book::where('stock', '>', 0)->get();
 
-        return view('pages.borrowing.create', compact('users', 'books'));
+        return view('pages.backend.borrowing.create', compact('users', 'books'));
     }
 
     public function store(Request $request)

@@ -11,21 +11,21 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('borrowings', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('password');
+            // Relasi ke User & Buku
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('book_id')->constrained('books')->onDelete('cascade');
 
-            $table->enum('role', ['admin', 'petugas', 'member'])->default('member');
-            $table->string('phone')->nullable();
-            $table->text('address')->nullable();
-            $table->string('foto')->nullable(); // Tambahkan kolom foto di sini
+            $table->date('borrow_date'); // Tanggal Pinjam
+            $table->date('return_date'); // Jatuh Tempo (7 hari kemudian)
+            $table->date('actual_return_date')->nullable(); // Tanggal dikembalikan asli
 
-            $table->rememberToken();
+            $table->enum('status', ['pending', 'borrowed', 'returned', 'rejected'])->default('pending');
             $table->timestamps();
         });
     }
+
 
 
 

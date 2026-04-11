@@ -11,7 +11,7 @@ class GenreController extends Controller
 {
     public function index() {
         $genres = Genre::latest()->get();
-        return view('pages.genre.index', compact('genres'));
+        return view('pages.backend.genre.index', compact('genres'));
     }
 
     public function store(Request $request) {

@@ -21,7 +21,7 @@ public function index()
     $totalStock = Book::sum('stock');
     $activeBooks = Book::where('status', 'Active')->count();
     $lowStock = Book::where('stock', '<', 5)->count(); 
-    return view('pages.book.index', compact('books', 'totalBooks', 'totalStock', 'activeBooks', 'lowStock'));
+    return view('pages.backend.book.index', compact('books', 'totalBooks', 'totalStock', 'activeBooks', 'lowStock'));
 }
 
 
@@ -30,7 +30,7 @@ public function index()
         $genres = Genre::orderBy('name', 'asc')->get();
         $categories = Category::orderBy('name', 'asc')->get();
 
-        return view('pages.book.create', compact('genres', 'categories'));
+        return view('pages.backend.book.create', compact('genres', 'categories'));
     }
 
 
@@ -71,7 +71,7 @@ public function index()
         $categories = Category::all();
         $genres = Genre::all();
 
-        return view('pages.book.edit', compact('book', 'categories', 'genres'));
+        return view('pages.backend.book.edit', compact('book', 'categories', 'genres'));
     }
 
 
@@ -110,7 +110,7 @@ public function index()
     public function show(Book $book)
     {
         // Mengarahkan ke halaman edit yang baru kita buat
-        return view('pages.book.show', compact('book'));
+        return view('pages.backend.book.show', compact('book'));
     }
 
     public function destroy(Book $book)

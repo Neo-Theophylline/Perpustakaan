@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Perpustakaan Digital</title>
 
-    <link rel="shortcut icon" href="{{ asset('backend/assets/compiled/svg/favicon.svg') }}" type="image/x-icon">
-    <link rel="stylesheet" href="{{ asset('backend/assets/compiled/css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/compiled/css/auth.css') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/compiled/svg/favicon.svg') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ asset('assets/compiled/css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/compiled/css/auth.css') }}">
 </head>
 
 <body>
@@ -17,7 +17,7 @@
             <div class="col-lg-5 col-12">
                 <div id="auth-left">
                     <div class="auth-logo mb-5">
-                        <a href="#"><img src="{{ asset('backend/assets/compiled/svg/logo.svg') }}" alt="Logo"></a>
+                        <a href="#"><img src="{{ asset('assets/compiled/svg/logo.svg') }}" alt="Logo"></a>
                     </div>
                     <h1 class="auth-title">Log in.</h1>
                     <p class="auth-subtitle mb-5">Silakan masuk dengan akun yang sudah didaftarkan.</p>

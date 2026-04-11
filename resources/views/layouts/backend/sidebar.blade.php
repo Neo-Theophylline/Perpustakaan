@@ -1,11 +1,11 @@
-<script src="{{ asset('backend/assets/static/js/initTheme.js') }}"></script>
+<script src="{{ asset('assets/static/js/initTheme.js') }}"></script>
 <div id="app">
     <div id="sidebar">
         <div class="sidebar-wrapper active">
             <div class="sidebar-header position-relative">
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="logo">
-                        <a href="index.html"><img src="{{ asset('backend/assets/compiled/svg/logo.svg') }}"
+                        <a href="index.html"><img src="{{ asset('assets/compiled/svg/logo.svg') }}"
                                 alt="Logo"></a>
                     </div>
                     <div class="theme-toggle d-flex gap-2  align-items-center mt-2">

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        /**
+         * Gate untuk membatasi akses khusus Admin.
+         * Digunakan pada middleware 'can:admin-only' di routes/web.php
+         */
+        Gate::define('admin-only', function (User $user) {
+            return $user->role === 'admin';
+        });
     }
 }

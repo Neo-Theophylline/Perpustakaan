@@ -7,28 +7,28 @@
     <title>Perpus-Hebat</title>
 
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('backend/assets/compiled/svg/favicon.svg') }}" type="image/x-icon">
-    <link rel="shortcut icon" href="{{ asset('backend/assets/compiled/png/favicon.png') }}" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('assets/compiled/svg/favicon.svg') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('assets/compiled/png/favicon.png') }}" type="image/png">
 
     <!-- Core -->
-    <link rel="stylesheet" href="{{ asset('backend/assets/compiled/css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/compiled/css/app-dark.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/compiled/css/iconly.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/compiled/css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/compiled/css/app-dark.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/compiled/css/iconly.css') }}">
 
     <!-- Extensions -->
     <link rel="stylesheet"
-        href="{{ asset('backend/assets/extensions/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/extensions/choices.js/public/assets/styles/choices.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/extensions/filepond/filepond.css') }}">
+        href="{{ asset('assets/extensions/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/extensions/choices.js/public/assets/styles/choices.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/extensions/filepond/filepond.css') }}">
     <link rel="stylesheet"
-        href="{{ asset('backend/assets/extensions/filepond-plugin-image-preview/filepond-plugin-image-preview.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/extensions/toastify-js/src/toastify.css') }}">
+        href="{{ asset('assets/extensions/filepond-plugin-image-preview/filepond-plugin-image-preview.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/extensions/toastify-js/src/toastify.css') }}">
 
     <!-- Select2 -->
-    <link rel="stylesheet" href="{{ asset('backend/assets/select2/select2.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/select2/select2.min.css') }}">
 
     <!-- Select2 -->
-    <link rel="stylesheet" href="{{ asset('backend/assets/select2/select2.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/select2/select2.min.css') }}">
 
 
 </head>
@@ -38,79 +38,7 @@
 
     <div id="main">
 
-        {{-- Header Full Width dengan Sudut Soft (Sama dengan lebar konten Mazer) --}}
-        <header class="mb-4" style="position: sticky; top: 0; z-index: 100;">
-            <div class="card mb-0 shadow-sm"
-                style="border-radius: 0 0 12px 12px; border: none; background-color: var(--bs-card-bg);">
-                <div class="card-body py-2 px-4"
-                    style="height: 64px; display: flex; align-items: center; justify-content: space-between;">
-
-                    {{-- Kiri: Burger (mobile) --}}
-                    <div style="display: flex; align-items: center;">
-                        <a href="#" class="burger-btn d-block d-xl-none" style="color: var(--bs-secondary);">
-                            <i class="bi bi-justify fs-3"></i>
-                        </a>
-                    </div>
-
-                    {{-- Kanan: Konten --}}
-                    <div style="display: flex; align-items: center; gap: 20px;">
-
-                        {{-- Jam live --}}
-                        <div id="header-clock" class="d-none d-md-block"
-                            style="font-size: 13px; color: var(--bs-secondary); font-weight: 500;"></div>
-
-                        {{-- Notifikasi --}}
-                        <button class="btn btn-link p-2 position-relative"
-                            style="color: var(--bs-secondary); border: none; text-decoration: none;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                            </svg>
-                            <span class="position-absolute translate-middle badge rounded-pill bg-primary"
-                                style="top: 10px; right: -2px; padding: 4px; border: 2px solid var(--bs-card-bg);"></span>
-                        </button>
-
-                        {{-- User Profil Section --}}
-                        <div
-                            style="display: flex; align-items: center; gap: 12px; padding-left: 12px; border-left: 1px solid var(--bs-border-color);">
-
-                            {{-- Nama & Logout --}}
-                            <div class="text-end d-none d-sm-flex flex-column">
-                                <span
-                                    style="font-size: 13px; font-weight: 700; color: var(--bs-heading-color); line-height: 1.2;">
-                                    {{ Auth::user()->name }}
-                                </span>
-                                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                                    @csrf
-                                    <button type="submit" class="p-0 border-0 bg-transparent text-danger"
-                                        style="font-size: 11px; font-weight: 600; cursor: pointer;">
-                                        Logout
-                                    </button>
-                                </form>
-                            </div>
-
-                            {{-- Avatar --}}
-                            <div class="avatar avatar-md shadow-sm" style="width: 38px; height: 38px;">
-                                @if (Auth::user()->foto)
-                                    <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Face"
-                                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
-                                @else
-                                    <div class="bg-primary"
-                                        style="width: 100%; height: 100%; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 13px;">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
-                                    </div>
-                                @endif
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-
-
+        @include('layouts.backend.header')
 
         <script>
             function updateHeaderClock() {
@@ -181,64 +109,64 @@
 
     <!-- 1. SEMUA PLUGIN FILEPOND (Wajib di atas) -->
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-file-validate-size/filepond-plugin-file-validate-size.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-file-validate-size/filepond-plugin-file-validate-size.min.js') }}">
     </script>
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-file-validate-type/filepond-plugin-file-validate-type.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-file-validate-type/filepond-plugin-file-validate-type.min.js') }}">
     </script>
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-image-preview/filepond-plugin-image-preview.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-image-preview/filepond-plugin-image-preview.min.js') }}">
     </script>
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-image-exif-orientation/filepond-plugin-image-exif-orientation.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-image-exif-orientation/filepond-plugin-image-exif-orientation.min.js') }}">
     </script>
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-image-filter/filepond-plugin-image-filter.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-image-filter/filepond-plugin-image-filter.min.js') }}">
     </script>
-    <script src="{{ asset('backend/assets/extensions/filepond-plugin-image-crop/filepond-plugin-image-crop.min.js') }}">
+    <script src="{{ asset('assets/extensions/filepond-plugin-image-crop/filepond-plugin-image-crop.min.js') }}">
     </script>
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-image-resize/filepond-plugin-image-resize.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-image-resize/filepond-plugin-image-resize.min.js') }}">
     </script>
     <!-- Transform dipindah ke sini (sebelum core) -->
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-image-transform/filepond-plugin-image-transform.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-image-transform/filepond-plugin-image-transform.min.js') }}">
     </script>
 
     <!-- 2. CORE FILEPOND -->
-    <script src="{{ asset('backend/assets/extensions/filepond/filepond.js') }}"></script>
+    <script src="{{ asset('assets/extensions/filepond/filepond.js') }}"></script>
 
     <!-- Core -->
-    <script src="{{ asset('backend/assets/static/js/components/dark.js') }}"></script>
-    <script src="{{ asset('backend/assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
-    <script src="{{ asset('backend/assets/compiled/js/app.js') }}"></script>
+    <script src="{{ asset('assets/static/js/components/dark.js') }}"></script>
+    <script src="{{ asset('assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
+    <script src="{{ asset('assets/compiled/js/app.js') }}"></script>
 
     <!-- jQuery -->
-    <script src="{{ asset('backend/assets/extensions/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/extensions/jquery/jquery.min.js') }}"></script>
 
     <!-- DataTables -->
-    <script src="{{ asset('backend/assets/extensions/datatables.net/js/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ asset('backend/assets/extensions/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
-    <script src="{{ asset('backend/assets/static/js/pages/datatables.js') }}"></script>
+    <script src="{{ asset('assets/extensions/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/extensions/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('assets/static/js/pages/datatables.js') }}"></script>
 
     <!-- Choices (BIAR YANG LAIN GAK RUSAK) -->
-    <script src="{{ asset('backend/assets/extensions/choices.js/public/assets/scripts/choices.js') }}"></script>
-    <script src="{{ asset('backend/assets/static/js/pages/form-element-select.js') }}"></script>
+    <script src="{{ asset('assets/extensions/choices.js/public/assets/scripts/choices.js') }}"></script>
+    <script src="{{ asset('assets/static/js/pages/form-element-select.js') }}"></script>
 
     <!-- Toast -->
-    <script src="{{ asset('backend/assets/extensions/toastify-js/src/toastify.js') }}"></script>
+    <script src="{{ asset('assets/extensions/toastify-js/src/toastify.js') }}"></script>
 
     <!-- ApexCharts -->
-    <script src="{{ asset('backend/assets/extensions/apexcharts/apexcharts.min.js') }}"></script>
-    <script src="{{ asset('backend/assets/static/js/pages/dashboard.js') }}"></script>
+    <script src="{{ asset('assets/extensions/apexcharts/apexcharts.min.js') }}"></script>
+    <script src="{{ asset('assets/static/js/pages/dashboard.js') }}"></script>
 
     <!-- Select2 -->
-    <script src="{{ asset('backend/assets/select2/select2.min.js') }}"></script>
+    <script src="{{ asset('assets/select2/select2.min.js') }}"></script>
 
-    <script src="{{ asset('backend/assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
+    <script src="{{ asset('assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
 
     <script
-        src="{{ asset('backend/assets/extensions/filepond-plugin-image-transform/filepond-plugin-image-transform.min.js') }}">
+        src="{{ asset('assets/extensions/filepond-plugin-image-transform/filepond-plugin-image-transform.min.js') }}">
     </script>
 
 
