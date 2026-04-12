@@ -15,16 +15,18 @@ public function up()
         $table->id();
         $table->foreignId('user_id')->constrained()->onDelete('cascade');
         $table->foreignId('book_id')->constrained()->onDelete('cascade');
-
-        $table->date('borrow_date');
-        $table->date('return_date');
+        $table->date('borrow_date')->nullable(); // Diisi saat disetujui
+        $table->date('return_date')->nullable(); // Diisi saat disetujui
         $table->date('actual_return_date')->nullable();
         $table->integer('fine')->default(0);
-
-        $table->enum('status', ['dipinjam', 'dikembalikan', 'terlambat'])->default('dipinjam');
+        $table->string('proof_payment')->nullable(); // Foto bukti denda
+        
+        // Status baru
+        $table->enum('status', ['pending', 'dipinjam', 'ditolak', 'menunggu_verifikasi', 'dikembalikan'])->default('pending');
         $table->timestamps();
     });
 }
+
 
 
 

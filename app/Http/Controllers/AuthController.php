@@ -15,19 +15,29 @@ class AuthController extends Controller
 
     // Proses pengecekan akun
     public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required'
-        ]);
+{
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required'
+    ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended('/'); // Ke Dashboard
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+
+        // Ambil user yang baru saja login
+        $user = Auth::user();
+
+        // Cek Role (Pastikan kolom di database namanya 'role')
+        if ($user->role == 'admin' || $user->role == 'petugas') {
+            return redirect()->intended('/panel/dashboard'); // URL khusus Admin/Petugas
         }
 
-        return back()->with('loginError', 'Email atau Password salah!');
+        // Jika bukan admin/petugas, lempar ke halaman user biasa
+        return redirect()->intended('/'); 
     }
+
+    return back()->with('loginError', 'Email atau Password salah!');
+}
 
     // Proses keluar
     public function logout(Request $request)

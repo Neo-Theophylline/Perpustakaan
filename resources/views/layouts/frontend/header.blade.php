@@ -13,6 +13,8 @@
                         class="nav-link-header {{ Route::is('populer.buku') ? 'active' : '' }}">POPULER</a>
                     <a href="{{ route('kategori.buku') }}"
                         class="nav-link-header {{ Route::is('kategori.buku') ? 'active' : '' }}">KATALOG</a>
+                    <a href="{{ route('fe.history') }}"
+                        class="nav-link-header {{ Route::is('fe.history') ? 'active' : '' }}">PEMINJAMAN</a>
                 </div>
             </div>
 

@@ -9,25 +9,41 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('borrowings', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table) {
             $table->id();
-            // Relasi ke User & Buku
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('book_id')->constrained('books')->onDelete('cascade');
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            
+            // Tambahan kolom sesuai seeder kamu
+            $table->enum('role', ['admin', 'petugas', 'member'])->default('member');
+            $table->string('phone')->nullable();
+            $table->text('address')->nullable();
+            $table->string('foto')->nullable();
 
-            $table->date('borrow_date'); // Tanggal Pinjam
-            $table->date('return_date'); // Jatuh Tempo (7 hari kemudian)
-            $table->date('actual_return_date')->nullable(); // Tanggal dikembalikan asli
-
-            $table->enum('status', ['pending', 'borrowed', 'returned', 'rejected'])->default('pending');
+            $table->rememberToken();
             $table->timestamps();
         });
+
+        // Tabel bawaan Laravel untuk reset password dan session
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
     }
-
-
-
 
     /**
      * Reverse the migrations.

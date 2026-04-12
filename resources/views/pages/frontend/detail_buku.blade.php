@@ -16,7 +16,7 @@
     </nav>
 
     <div class="row g-5">
-        {{-- Sisi Kiri: Visual --}}
+        {{-- Sisi Kiri: Visual & Tombol Pinjam --}}
         <div class="col-lg-4">
             <div class="position-relative">
                 <img src="{{ $book->cover ? asset('storage/' . $book->cover) : asset('assets/static/images/no-cover.jpg') }}" 
@@ -27,37 +27,40 @@
             <div class="mt-4">
                 @auth
                     @php
-                        // Cek apakah user ada keterlambatan pengembalian
-                        $isLate = \App\Models\Borrowing::where('user_id', auth()->id())
-                                    ->where('status', 'borrowed')
+                        $userId = auth()->id();
+                        $isLate = \App\Models\Borrowing::where('user_id', $userId)
+                                    ->where('status', 'dipinjam')
                                     ->where('return_date', '<', now()->toDateString())
                                     ->exists();
+
+                        $alreadyRequested = \App\Models\Borrowing::where('user_id', $userId)
+                                            ->where('book_id', $book->id)
+                                            ->whereIn('status', ['pending', 'dipinjam', 'menunggu_verifikasi'])
+                                            ->exists();
                     @endphp
 
                     @if($isLate)
                         <div class="alert alert-danger border-0 shadow-sm rounded-3 small mb-3">
                             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            Peminjaman diblokir karena ada keterlambatan pengembalian buku.
+                            Pinjam diblokir karena ada keterlambatan.
                         </div>
-                        <button class="btn btn-secondary w-100 py-3 rounded-3 fw-bold fs-5 opacity-50" disabled>
-                            Pinjam Diblokir
-                        </button>
+                        <button class="btn btn-secondary w-100 py-3 rounded-3 fw-bold opacity-50" disabled>Blokir Peminjaman</button>
+                    @elseif($alreadyRequested)
+                        <div class="alert alert-info border-0 shadow-sm rounded-3 small mb-3">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            Buku ini sedang dalam proses/kamu pinjam.
+                        </div>
+                        <a href="{{ route('fe.history') }}" class="btn btn-outline-primary w-100 py-3 rounded-3 fw-bold">Cek Status Riwayat</a>
                     @elseif($book->stock > 0)
                         <form action="{{ route('buku.pinjam', $book->id) }}" method="POST">
                             @csrf
-                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 fw-bold fs-5 shadow-sm">
-                                Ajukan Peminjaman
-                            </button>
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 fw-bold fs-5 shadow-sm">Ajukan Peminjaman</button>
                         </form>
                     @else
-                        <button class="btn btn-secondary w-100 py-3 rounded-3 fw-bold fs-5" disabled>
-                            Stok Habis
-                        </button>
+                        <button class="btn btn-secondary w-100 py-3 rounded-3 fw-bold" disabled>Stok Habis</button>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-warning w-100 py-3 rounded-3 fw-bold fs-5 shadow-sm text-white">
-                        Login untuk Meminjam
-                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-warning w-100 py-3 rounded-3 fw-bold shadow-sm text-white">Login untuk Meminjam</a>
                 @endauth
 
                 <div class="text-center mt-3 p-2 rounded-3 bg-light-subtle">
@@ -66,54 +69,40 @@
             </div>
         </div>
 
-        {{-- Sisi Kanan: Detail Informasi --}}
+        {{-- Sisi Kanan: Detail --}}
         <div class="col-lg-8">
             <div class="ps-lg-2">
                 <div class="mb-4">
                     <div class="d-flex align-items-center gap-2 mb-3">
-                        <span class="badge bg-primary-subtle text-primary border-0 px-3 py-2 rounded-pill fw-bold text-uppercase" style="font-size: 0.65rem;">
-                            {{ $book->category }}
-                        </span>
+                        <span class="badge-tag">{{ $book->category->name ?? $book->category }}</span>
                         <span class="text-muted small">ISBN: {{ $book->isbn }}</span>
                     </div>
                     <h1 class="fw-black text-heading mb-2" style="font-size: 3rem; letter-spacing: -1px;">{{ $book->title }}</h1>
                     <h4 class="text-primary fw-bold">Oleh {{ $book->author }}</h4>
                 </div>
 
-                {{-- Grid Informasi --}}
                 <div class="row g-3 mb-5">
-                    @php
-                        $info = [
-                            ['label' => 'Tahun Terbit', 'value' => $book->year],
-                            ['label' => 'Jumlah Halaman', 'value' => $book->pages . ' hlm'],
-                            ['label' => 'Penerbit', 'value' => $book->publisher],
-                            ['label' => 'Status', 'value' => $book->status],
-                        ];
-                    @endphp
-                    @foreach($info as $item)
+                    @foreach([['Tahun', $book->year], ['Halaman', $book->pages], ['Penerbit', $book->publisher], ['Status', $book->status]] as $info)
                     <div class="col-6 col-md-3">
-                        <div class="p-3 border-0 rounded-4 bg-info-card text-center text-md-start">
-                            <label class="text-muted d-block small fw-bold text-uppercase mb-1" style="letter-spacing: 0.5px; font-size: 0.6rem;">{{ $item['label'] }}</label>
-                            <span class="fw-bold text-heading" style="font-size: 0.9rem;">{{ $item['value'] }}</span>
+                        <div class="p-3 border-0 rounded-4 bg-info-card">
+                            <label class="text-muted d-block small fw-bold text-uppercase mb-1" style="font-size: 0.6rem;">{{ $info[0] }}</label>
+                            <span class="fw-bold text-heading" style="font-size: 0.9rem;">{{ $info[1] }}</span>
                         </div>
                     </div>
                     @endforeach
                 </div>
 
-                {{-- Sinopsis --}}
                 <div class="mb-5">
                     <h5 class="fw-bold text-heading mb-3 border-start border-primary border-4 ps-3">Sinopsis</h5>
-                    <div class="text-muted lh-lg" style="font-size: 1.15rem; text-align: justify;">
-                        {{ $book->description }}
-                    </div>
+                    <div class="text-muted lh-lg" style="font-size: 1.1rem; text-align: justify;">{{ $book->description }}</div>
                 </div>
 
-                {{-- Genre --}}
                 <div class="mb-4">
-                    <h6 class="fw-bold text-heading mb-3">Genre Terkait</h6>
+                    <h6 class="fw-bold text-heading mb-3">Genre</h6>
                     <div class="d-flex flex-wrap gap-2">
-                        @foreach($book->genre as $g)
-                            <span class="px-4 py-2 border-0 bg-secondary-subtle rounded-pill text-muted small fw-bold">#{{ $g }}</span>
+                        @php $genres = is_array($book->genre) ? $book->genre : explode(',', $book->genre); @endphp
+                        @foreach($genres as $g)
+                            <span class="px-3 py-1 bg-secondary-subtle rounded-pill text-muted small fw-bold">#{{ trim($g) }}</span>
                         @endforeach
                     </div>
                 </div>
@@ -121,22 +110,24 @@
         </div>
     </div>
 
-    {{-- Buku Terkait --}}
-    @if($relatedBooks->count() > 0)
+    {{-- BAGIAN MUNGKIN KAMU SUKA (GRID ALA WEBTOON) --}}
+    @if(isset($relatedBooks) && $relatedBooks->count() > 0)
     <div class="mt-5 pt-5 border-top border-light-subtle">
-        <h4 class="fw-black text-heading mb-4">Buku Serupa</h4>
-        <div class="row g-4">
+        <h4 class="fw-black text-heading mb-4">📚 Mungkin Kamu Suka</h4>
+        <div class="book-grid-layout">
             @foreach($relatedBooks as $related)
-            <div class="col-6 col-md-3">
-                <a href="{{ route('buku.detail', $related->id) }}" class="text-decoration-none">
-                    <div class="card border-0 bg-transparent h-100">
-                        <img src="{{ $related->cover ? asset('storage/' . $related->cover) : asset('assets/static/images/no-cover.jpg') }}" 
-                             class="rounded-4 mb-3 w-100 shadow-sm" style="aspect-ratio: 3/4; object-fit: cover;">
-                        <h6 class="fw-bold text-heading text-truncate mb-1">{{ $related->title }}</h6>
-                        <small class="text-muted">{{ $related->author }}</small>
+            <a href="{{ route('buku.detail', $related->id) }}" class="card-webtoon-wrapper">
+                <div class="mazer-premium-card">
+                    <div class="cover-wrapper shadow-sm mb-2">
+                        <img src="{{ $related->cover ? asset('storage/' . $related->cover) : asset('assets/static/images/no-cover.jpg') }}" class="cover-img">
                     </div>
-                </a>
-            </div>
+                    <div class="info-wrapper px-1">
+                        <div class="badge-tag mb-1" style="font-size: 0.45rem;">{{ $related->category->name ?? $related->category }}</div>
+                        <h6 class="judul-text mb-0">{{ $related->title }}</h6>
+                        <span class="author-text">{{ $related->author }}</span>
+                    </div>
+                </div>
+            </a>
             @endforeach
         </div>
     </div>
@@ -146,13 +137,23 @@
 <style>
     .fw-black { font-weight: 900; }
     .text-heading { color: var(--bs-heading-color) !important; }
-    .breadcrumb-link { color: var(--bs-body-color) !important; }
-    .text-emphasis { color: var(--bs-heading-color) !important; }
     .bg-info-card { background-color: var(--bs-tertiary-bg) !important; }
+    
+    /* Grid 8 Kolom Responsif */
+    .book-grid-layout { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; }
+    @media (min-width: 768px) { .book-grid-layout { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 992px) { .book-grid-layout { grid-template-columns: repeat(6, 1fr); } }
+    @media (min-width: 1200px) { .book-grid-layout { grid-template-columns: repeat(8, 1fr); } }
 
-    [data-bs-theme="dark"] .bg-primary-subtle { background-color: rgba(67, 94, 190, 0.2) !important; }
-    [data-bs-theme="dark"] .bg-secondary-subtle { background-color: rgba(255, 255, 255, 0.05) !important; }
-    [data-bs-theme="dark"] .bg-light-subtle { background-color: rgba(255, 255, 255, 0.05) !important; }
-    .breadcrumb-item + .breadcrumb-item::before { color: var(--bs-secondary-color) !important; }
+    .card-webtoon-wrapper { text-decoration: none !important; transition: 0.2s; }
+    .card-webtoon-wrapper:hover { transform: translateY(-5px); }
+    .cover-wrapper { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 2/3; background-color: #eee; }
+    .cover-img { width: 100%; height: 100%; object-fit: cover; }
+    .judul-text { color: var(--bs-heading-color) !important; font-size: 0.8rem !important; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .author-text { font-size: 0.6rem; color: var(--bs-secondary-color); }
+    .badge-tag { font-size: 0.55rem; font-weight: 700; color: #435ebe; background-color: #eef2ff; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; display: inline-block; }
+    
+    [data-bs-theme="dark"] .badge-tag { background: rgba(67, 94, 190, 0.2); color: #a3b4f1; }
+    [data-bs-theme="dark"] .bg-light-subtle { background-color: rgba(255, 255, 255, 0.05); }
 </style>
 @endsection
