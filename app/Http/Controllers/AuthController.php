@@ -33,7 +33,7 @@ class AuthController extends Controller
         }
 
         // Jika bukan admin/petugas, lempar ke halaman user biasa
-        return redirect()->intended('/'); 
+        return redirect()->intended('/');
     }
 
     return back()->with('loginError', 'Email atau Password salah!');

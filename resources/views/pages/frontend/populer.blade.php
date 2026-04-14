@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-heading">
     <div class="page-title mb-4">
-        <h3 class="fw-bold mb-1 text-heading">🏆 Top 30 Terpopuler</h3>
+        <h3 class="fw-bold mb-1 text-heading"> Top 30 Terpopuler</h3>
         <p class="text-muted small">Buku yang paling sering menemani pembaca kami</p>
     </div>
 
@@ -13,11 +13,11 @@
             <div class="book-grid-item">
                     <a href="{{ route('buku.detail', $book->id) }}" class="card-link">
                     <div class="card h-100 border-0 bg-transparent mazer-premium-card">
-                        
+
                         {{-- Image Container --}}
                         <div class="cover-wrapper shadow-sm">
                             <img src="{{ asset('storage/' . $book->cover) }}" class="cover-img" alt="{{ $book->title }}">
-                            
+
                             {{-- ANGKA URUTAN 1-30 --}}
                             <div class="ranking-overlay-large">{{ $loop->iteration }}</div>
                         </div>
@@ -26,7 +26,7 @@
                         <div class="card-body px-0 pt-2 bg-transparent">
                             <h6 class="judul-text mb-0">{{ $book->title }}</h6>
                             <p class="author-text mb-0">{{ $book->author }}</p>
-                            
+
                             {{-- Genre Tags --}}
                             <div class="d-flex flex-wrap gap-1 align-items-center mt-2">
                                 @if($book->genre)
@@ -65,9 +65,9 @@
     /* Card Styling */
     .card-webtoon-wrapper { text-decoration: none !important; display: block; }
     .mazer-premium-card { transition: all 0.3s ease; }
-    .cover-wrapper { 
-        position: relative; border-radius: 12px; overflow: hidden; 
-        aspect-ratio: 2/3; background-color: #000; 
+    .cover-wrapper {
+        position: relative; border-radius: 12px; overflow: hidden;
+        aspect-ratio: 2/3; background-color: #000;
     }
     .cover-img { width: 100%; height: 100%; object-fit: cover; transition: all 0.4s ease; }
 
@@ -93,16 +93,16 @@
         font-size: 0.95rem !important;
         font-weight: 900 !important;
         line-height: 1.2 !important;
-        display: -webkit-box; 
-        -webkit-line-clamp: 2; 
-        -webkit-box-orient: vertical; 
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
         letter-spacing: -0.01rem;
     }
-    .author-text { 
-        font-size: 0.65rem !important; 
-        color: var(--bs-secondary-color) !important; 
-        line-height: 1.4; 
+    .author-text {
+        font-size: 0.65rem !important;
+        color: var(--bs-secondary-color) !important;
+        line-height: 1.4;
         font-weight: 500;
     }
 

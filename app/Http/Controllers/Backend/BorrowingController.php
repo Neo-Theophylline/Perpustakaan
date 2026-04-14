@@ -25,10 +25,16 @@ class BorrowingController extends Controller
     {
         try {
             DB::beginTransaction();
+
+            // Tambahan pengecekan stok sebelum verifikasi
+            if ($borrowing->book->stock <= 0) {
+                return back()->with('error', 'Gagal: Stok buku "' . $borrowing->book->title . '" sudah habis!');
+            }
+
             $borrowing->update([
                 'status' => 'dipinjam',
                 'borrow_date' => now(),
-                'return_date' => now()->addDays(7), 
+                'return_date' => now()->addDays(7),
             ]);
             $borrowing->book->decrement('stock');
             DB::commit();
@@ -39,22 +45,34 @@ class BorrowingController extends Controller
         }
     }
 
+
     public function store(Request $request)
     {
         $request->validate(['book_id' => 'required|exists:books,id']);
         $user_id = Auth::id() ?? $request->user_id;
+
+        // Tambahkan proteksi di sisi server
+        $activeCount = Borrowing::where('user_id', $user_id)
+            ->whereIn('status', ['pending', 'dipinjam', 'menunggu_verifikasi'])
+            ->count();
+
+        if ($activeCount >= 5) {
+            return redirect()->back()->with('error', 'Gagal! Anda sudah mencapai batas maksimal 5 buku yang dipinjam.');
+        }
 
         Borrowing::create([
             'user_id' => $user_id,
             'book_id' => $request->book_id,
             'status'  => 'pending'
         ]);
+
         return redirect()->back()->with('success', 'Permintaan berhasil dikirim!');
     }
 
+
     public function returnBook(Borrowing $borrowing)
     {
-        $totalFine = $borrowing->fine_amount; 
+        $totalFine = $borrowing->fine_amount;
         try {
             DB::beginTransaction();
             if ($totalFine > 0) {
@@ -82,7 +100,7 @@ class BorrowingController extends Controller
             $path = $request->file('proof_payment')->store('assets/proof_payments', 'public');
             $borrowing->update([
                 'proof_payment' => $path,
-                'fine' => $borrowing->fine_amount, 
+                'fine' => $borrowing->fine_amount,
                 'status' => 'menunggu_verifikasi'
             ]);
         }
@@ -96,5 +114,23 @@ class BorrowingController extends Controller
         return back()->with('success', 'Pembayaran sah! Buku kembali ke stok.');
     }
 
-    
+    public function rejectFinePayment(Borrowing $borrowing)
+    {
+        try {
+            // 1. Hapus file bukti yang ditolak dari storage
+            if ($borrowing->proof_payment) {
+                Storage::disk('public')->delete($borrowing->proof_payment);
+            }
+
+            // 2. Kembalikan status ke 'dipinjam' agar tombol bayar muncul lagi di user
+            $borrowing->update([
+                'status' => 'dipinjam',
+                'proof_payment' => null
+            ]);
+
+            return back()->with('info', 'Bukti pembayaran ditolak. User diminta upload ulang.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal menolak bukti: ' . $e->getMessage());
+        }
+    }
 }

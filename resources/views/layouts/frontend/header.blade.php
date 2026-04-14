@@ -4,7 +4,7 @@
 
             {{-- KIRI: Logo & Nav --}}
             <div class="d-flex align-items-center gap-4">
-                <a href="{{ route('home') }}" class="fw-black text-primary text-decoration-none fs-4 me-2">📚 PERPUS</a>
+                <a href="{{ route('home') }}" class="fw-black text-primary text-decoration-none fs-4 me-2">Perpus-Hebat</a>
 
                 <div class="d-none d-lg-flex align-items-center gap-3">
                     <a href="{{ route('home') }}"

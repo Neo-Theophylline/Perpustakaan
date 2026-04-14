@@ -18,10 +18,12 @@ class BookSeeder extends Seeder
         $categories = Category::all();
         $genres = Genre::pluck('name')->toArray();
 
-        $titles = [
-            'Laskar Pelangi', 'Bumi Manusia', 'Negeri 5 Menara',
-            'Pulang', 'Laut Bercerita', 'Filosofi Teras',
-            'Atomic Habits', 'Sapiens', 'Hujan', 'Dilan 1990'
+        // Daftar judul dasar untuk variasi (bisa ditambah atau biarkan faker yang buat sisanya)
+        $baseTitles = [
+            'Laskar Pelangi', 'Bumi Manusia', 'Negeri 5 Menara', 'Pulang',
+            'Laut Bercerita', 'Filosofi Teras', 'Atomic Habits', 'Sapiens',
+            'Hujan', 'Dilan 1990', 'Cantik Itu Luka', 'Garis Waktu',
+            'Perahu Kertas', 'Ronggeng Dukuh Paruk', 'Madre'
         ];
 
         // Pastikan folder storage/app/public/books sudah ada
@@ -29,31 +31,38 @@ class BookSeeder extends Seeder
             Storage::disk('public')->makeDirectory('books');
         }
 
-        foreach ($titles as $index => $title) {
-            $imageNumber = $index + 1; // 1, 2, 3... sesuai nama file foto
-            $fileName = "cover-{$imageNumber}.jpg"; // Nama baru di storage
+        for ($i = 1; $i <= 100; $i++) {
+            // Logika Gambar: Misal kamu punya 10 foto di init-images (1.jpg s/d 10.jpg)
+            // Kita gunakan modulus agar foto berputar (1,2..10, 1,2..10)
+            $imageSourceNumber = ($i % 10) == 0 ? 10 : ($i % 10);
+            $sourcePath = public_path("init-images/{$imageSourceNumber}.jpg");
 
-            // Logika: Ambil file dari public/init-images lalu copy ke storage/app/public/books
-            $sourcePath = public_path("init-images/{$imageNumber}.jpg");
+            $fileName = "cover-{$i}.jpg"; // Nama unik untuk setiap record
+            $dbPath = null;
 
             if (File::exists($sourcePath)) {
+                // Copy file asli ke storage dengan nama baru yang unik
                 File::copy($sourcePath, storage_path("app/public/books/{$fileName}"));
-                $dbPath = "books/{$fileName}"; // Jalur yang disimpan di database
-            } else {
-                $dbPath = null;
+                $dbPath = "books/{$fileName}";
             }
 
+            // Ambil judul dari list atau buat judul random jika list habis
+            $title = $i <= count($baseTitles)
+                     ? $baseTitles[$i-1]
+                     : $faker->sentence(3);
+
             Book::create([
-                'title'       => $title,
+                'title'       => rtrim($title, '.'), // Hilangkan titik di akhir jika dari faker
                 'author'      => $faker->name,
-                'isbn'        => $faker->numerify('978-###-###-####-#'),
+                'isbn'        => $faker->unique()->numerify('978-###-###-####-#'),
                 'category'    => $categories->random()->name,
-                'genre'       => [$faker->randomElement($genres), $faker->randomElement($genres)],
+                // Mengambil 1-2 genre secara acak
+                'genre'       => $faker->randomElements($genres, rand(1, 2)),
                 'publisher'   => $faker->company,
-                'pages'       => $faker->numberBetween(50, 205),
+                'pages'       => $faker->numberBetween(100, 500),
                 'year'        => $faker->year(),
-                'stock'       => $faker->numberBetween(5, 25),
-                'description' => $faker->paragraph(3),
+                'stock'       => $faker->numberBetween(2, 50),
+                'description' => $faker->paragraph(4),
                 'cover'       => $dbPath,
                 'status'      => 'Active'
             ]);

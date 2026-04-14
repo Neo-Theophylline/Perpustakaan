@@ -52,7 +52,7 @@ class FrontendController extends Controller
             $query->where('genre', 'like', "%{$request->genre}%");
         }
 
-        $allBooks = $query->latest()->paginate(24);
+        $allBooks = $query->latest()->paginate(100);
 
         if ($request->ajax()) {
             return response()->json([

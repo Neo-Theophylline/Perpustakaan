@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             GenreSeeder::class,
             BookSeeder::class,
+            // BorrowingSeeder::class,
         ]);
     }
 }

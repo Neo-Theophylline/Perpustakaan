@@ -45,10 +45,10 @@
         </tbody>
     </table>
 
-    <div style="margin-top: 30px; float: right; text-align: center;">
+    {{-- <div style="margin-top: 30px; float: right; text-align: center;">
         <p>Banjar, {{ date('d F Y') }}</p>
         <br><br><br>
         <p><strong>( Petugas Perpustakaan )</strong></p>
-    </div>
+    </div> --}}
 </body>
 </html>

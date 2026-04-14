@@ -9,7 +9,7 @@
                     <div class="col-lg-7 text-white z-index-2">
                         <h1 class="display-4 fw-black mb-3 text-white">Temukan Dunia Baru di <span
                                 class="text-warning">Perpus-Hebat</span></h1>
-                        <p class="lead opacity-80 mb-4 text-white">Ribuan koleksi webtoon, novel, dan buku pendidikan siap
+                        <p class="lead opacity-80 mb-4 text-white">Ribuan koleksi Buku, novel, dan buku pendidikan siap
                             menemani hari-harimu.</p>
                         <div class="d-flex gap-3">
                             <a href="{{ route('kategori.buku') }}"
@@ -30,7 +30,7 @@
     {{-- 2. TRENDING SECTION (URUT SESUAI PEMINJAMAN TERBANYAK) --}}
     <div class="page-heading d-flex justify-content-between align-items-end mb-4">
         <div>
-            <h3 class="fw-bold mb-0 text-heading">🔥 Paling Banyak Dipinjam</h3>
+            <h3 class="fw-bold mb-0 text-heading"> Paling Banyak Dipinjam</h3>
             <p class="text-muted small">Buku terpopuler di perpustakaan kami</p>
         </div>
         <a href="{{ route('populer.buku') }}" class="text-decoration-none fw-bold text-primary small">Lihat Semua <i
@@ -93,8 +93,8 @@
                         <i class="bi bi-book text-primary fs-1"></i>
                     </div>
                     <div>
-                        <h5 class="fw-bold mb-1 text-heading">Koleksi Novel</h5>
-                        <p class="text-muted small mb-2">Ribuan kisah romansa menanti.</p>
+                        <h5 class="fw-bold mb-1 text-heading">Koleksi Buku</h5>
+                        <p class="text-muted small mb-2">Ribuan judul buku menanti.</p>
                         <a href="{{ route('kategori.buku', ['category' => 'Novel']) }}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold">Jelajahi</a>
                     </div>
                 </div>

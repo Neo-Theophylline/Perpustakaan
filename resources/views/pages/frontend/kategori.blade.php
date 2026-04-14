@@ -3,7 +3,7 @@
 @section('content')
     <div class="page-heading" style="min-height: 100vh; display: block; width: 100%;">
         <div class="page-title mb-4">
-            <h3 class="fw-bold mb-3 text-heading">📚 Katalog Perpustakaan</h3>
+            <h3 class="fw-bold mb-3 text-heading"> Katalog Perpustakaan</h3>
 
             {{-- FILTER KATEGORI --}}
             <div class="mb-2">

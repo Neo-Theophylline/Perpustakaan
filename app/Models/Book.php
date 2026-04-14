@@ -3,22 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes; // Tambahan
 
 class Book extends Model
 {
+    use SoftDeletes; // Tambahan
+
     protected $fillable = [
-        'title',
-        'author',
-        'isbn',
-        'category',
-        'publisher',
-        'year',
-        'pages',
-        'stock',
-        'description',
-        'cover',
-        'genre',
-        'status'
+        'title', 'author', 'isbn', 'category', 'publisher',
+        'year', 'pages', 'stock', 'description', 'cover',
+        'genre', 'status'
     ];
 
     protected $casts = [
@@ -26,5 +20,4 @@ class Book extends Model
     ];
 
     public function borrowings() { return $this->hasMany(Borrowing::class); }
-
 }
